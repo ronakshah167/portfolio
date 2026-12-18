@@ -188,9 +188,7 @@
   const decor = (project) => {
     const form = {
       'all-in': ['{', 'AI', '}'],
-      aquamind: ['≋', 'H₂O', '↝'],
       'class-buddy': ['▦', '09:41', '✱'],
-      spotify: ['♫', '♪', '◖'],
       hacktrack: ['▣', '✓', '◌'],
       crowdflow: ['◉', '↗', '◎'],
       agri: ['❋', '↟', '◌'],
