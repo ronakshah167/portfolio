@@ -6,7 +6,7 @@ window.PORTFOLIO_DATA = {
     email: 'ronak.ps@somaiya.edu',
     github: 'https://github.com/ronakshah167',
     linkedin: 'https://www.linkedin.com/in/ronak-shah-570823329',
-    resume: './Ronak_s_Resume.pdf',
+    resume: './RonakShahResume.pdf',
   },
   projects: [
     { id:'tuition-centre',number:'01',title:"EXCELLENCE ENGLISH CLASSES",kicker:'Built for a real classroom',category:"FREELANCE / WEB",accent:'violet',stamp:'LIVE!',year:'2026',description:"Tuition-centre platform with enrollments, student-parent access and an administration dashboard.",stack:["Full Stack","Student Portal"],github:"https://github.com/ronakshah167/diptishah-s_excellence_english_classes",live:"https://diptishah-s-excellence-english-clas.vercel.app",featured:true },
