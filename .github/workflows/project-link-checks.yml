@@ -1,0 +1,56 @@
+name: Portfolio project link checks
+on:
+  pull_request:
+    paths: ['data.js', 'script.js', 'index.html', 'styles.css', '.github/workflows/project-link-checks.yml']
+  push:
+    branches: [main]
+    paths: ['data.js', 'script.js', 'index.html', 'styles.css', '.github/workflows/project-link-checks.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --check data.js && node --check script.js
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test public project link at desktop and phone widths
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/portfolio-http.log 2>&1 &
+          mkdir -p previews
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--no-sandbox']});
+          try {
+            for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+              const context=await browser.newContext({viewport,reducedMotion:'reduce'});
+              await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+              const page=await context.newPage();
+              await page.goto('http://127.0.0.1:8765/');
+              const skip=page.locator('#cinema-skip');if(await skip.isVisible())await skip.click();
+              const card=page.locator('.archive-card').filter({has:page.getByRole('heading',{name:'MURMURLIST',exact:true})});
+              await card.scrollIntoViewIfNeeded();
+              await card.waitFor({state:'visible'});
+              const link=card.locator('a[href="https://murmurlist.vercel.app/"]');
+              assert.equal(await link.count(),1);
+              assert.equal(await card.locator('a[href*="github.com"]').count(),0);
+              const box=await card.boundingBox();assert.ok(box.x>=-1&&box.x+box.width<=viewport.width+1);
+              await card.screenshot({path:'previews/portfolio-'+name+'.png'});
+              console.log('PASS',name,'Murmurlist public live link, private repository not linked, card fits viewport');
+              await context.close();
+            }
+          }finally{await browser.close();}
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portfolio-project-previews
+          path: previews/*.png
+          retention-days: 3
